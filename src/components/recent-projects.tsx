@@ -6,6 +6,7 @@ import Link from "next/link";
 import { getAllProjects, type Project } from "@/data/portfolio";
 import { getProjectImage } from "@/lib/project-image";
 import {
+  ArrowUpRight,
   LayoutGrid,
   Rocket,
   ShoppingBag,
@@ -199,17 +200,23 @@ function ProjectCard({ project }: ProjectCardProps) {
   return <Link href={`/projeto/${project.slug || project.id}`} aria-label={`Ver projeto ${project.title}`} className="project-card group relative block w-full sm:w-[calc((100%-1.5rem)/2)] lg:w-[calc((100%-4.5rem)/4)] min-w-0 rounded-2xl overflow-hidden border border-neutral-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-950">
     <div className="relative flex flex-col w-full min-h-56 aspect-[4/3] bg-neutral-100">
       <Image src={getProjectImage(project)} alt="" fill unoptimized sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 25vw" className="object-cover object-top" />
-      <div className="project-card-content relative w-full min-w-0 min-h-56 flex-1 flex flex-col items-start justify-end text-left text-white">
+      <div className="project-card-content relative w-full min-w-0 min-h-56 flex-1 flex flex-col items-start justify-end text-left text-white motion-safe:transition-[opacity,transform] motion-safe:duration-200">
         <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-[80px] bg-[linear-gradient(to_bottom,transparent_0%,rgba(0,0,0,0.025)_10%,rgba(0,0,0,0.10)_25%,rgba(0,0,0,0.24)_45%,rgba(0,0,0,0.43)_70%,rgba(0,0,0,0.64)_100%)]" />
-        <div className="project-card-title relative w-full min-w-0 flex flex-col items-start px-5 pb-5 pt-6">
+        <div className="relative w-full min-w-0 flex flex-col items-start px-5 pb-5 pt-6">
           <h3 className="font-serif-editorial text-xl leading-7 w-full min-w-0 truncate text-white [text-shadow:0_1px_3px_rgba(0,0,0,0.95),0_2px_7px_rgba(0,0,0,0.85),0_2px_12px_rgba(0,0,0,0.55)]">{project.title}</h3>
         </div>
       </div>
+      <span aria-hidden="true" className="project-card-hover-cta absolute inset-0 flex items-center justify-center opacity-0 pointer-events-none motion-safe:transition-[opacity,transform] motion-safe:duration-200"><span className="inline-flex items-center gap-1.5 rounded-full bg-[#d8ff7c] px-4 py-2 text-xs font-semibold text-neutral-950">Ver projeto <ArrowUpRight size={14} /></span></span>
     </div>
     <style jsx global>{`
+      @media (min-width: 640px) and (hover: hover) and (pointer: fine) {
+        .project-card:hover .project-card-content, .project-card:focus-visible .project-card-content { opacity: 0; }
+        .project-card:hover .project-card-hover-cta, .project-card:focus-visible .project-card-hover-cta { opacity: 1; }
+      }
       @media (min-width: 640px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-        .project-card-title { transition: transform 200ms; }
-        .project-card:hover .project-card-title, .project-card:focus-visible .project-card-title { transform: translateY(-0.5rem); }
+        .project-card-hover-cta { transform: translateY(0.5rem); }
+        .project-card:hover .project-card-content, .project-card:focus-visible .project-card-content { transform: translateY(-0.5rem); }
+        .project-card:hover .project-card-hover-cta, .project-card:focus-visible .project-card-hover-cta { transform: translateY(0); }
       }
     `}</style>
   </Link>;
