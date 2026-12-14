@@ -26,7 +26,6 @@ export default function Home() {
       {/* 1. Navegação Flutuante em Cápsula (Pill Navigation) */}
       <HeaderPill />
 
-      {/* Hero Autoral com Vitrine Bleeding na Direita */}
       <div className="w-full relative overflow-x-clip" style={{ zIndex: 1 }}>
         <HeroEditorial />
       </div>

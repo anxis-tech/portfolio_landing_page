@@ -382,13 +382,6 @@ body {
   transform: scale(1);
 }
 
-/* Mobile: CTAs do hero lado a lado, dividindo a largura */
-@media (max-width: 639px) {
-  .hero-cta-primary { flex: 1 1 0; min-width: 0; }
-  .hero-cta-primary .popout-btn { width: 100%; min-width: 0; padding: 0.5em 1em; }
-  .hero-cta-primary .popout-btn-text { font-size: 1em; white-space: nowrap; }
-}
-
 @keyframes popout-hue-anim {
   0%, 100% {
     filter: hue-rotate(0deg);
@@ -593,42 +586,3 @@ body {
     message-balloon-pop 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards,
     message-balloon-float 3.2s ease-in-out 0.5s infinite;
 }
-
-
-/* ===================================================
-   Hero 50/50 3-Column Stream Animation (21st.dev style)
-   =================================================== */
-@keyframes hero-stream-up {
-  0% {
-    transform: translateY(0);
-  }
-  100% {
-    transform: translateY(-50%);
-  }
-}
-
-@keyframes hero-stream-down {
-  0% {
-    transform: translateY(-50%);
-  }
-  100% {
-    transform: translateY(0);
-  }
-}
-
-.animate-stream-col-1 {
-  animation: hero-stream-up 38s linear infinite;
-  will-change: transform;
-}
-
-.animate-stream-col-2 {
-  animation: hero-stream-down 42s linear infinite;
-  will-change: transform;
-}
-
-.animate-stream-col-3 {
-  animation: hero-stream-up 46s linear infinite;
-  will-change: transform;
-}
-
-/* continuous ambient stream - visual only */
