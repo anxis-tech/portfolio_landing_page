@@ -173,6 +173,39 @@ export const categoriesData: ProjectCategory[] = [
 export const projectsData: Project[] = [
   // --- PROJETOS RECENTES ---
   {
+    id: "assistente-comercial-whatsapp",
+    title: "Assistente Comercial com IA",
+    slug: "assistente-comercial-whatsapp",
+    category: "Chatbots & Inteligência Artificial",
+    categories: ["chatbots"],
+    technologies: ["chatbots", "whatsapp"],
+    description: "Um assistente de WhatsApp que consulta catálogos, prepara orçamentos e passa a conversa para a equipe quando o pedido exige atenção humana.",
+    purpose: "Duas operações comerciais compartilhavam o mesmo número de WhatsApp. O desafio era identificar qual delas poderia atender cada pedido e usar o catálogo certo, sem exigir que o cliente conhecesse a divisão interna da empresa.",
+    detailedDescription: "Desenvolvi um assistente que interpreta a primeira mensagem e encaminha o pedido para o fluxo adequado. Para um orçamento por área, por exemplo, ele coleta as medidas e consulta a tabela de preços. No painel, a equipe acompanha os orçamentos, revisa as dúvidas que ficaram sem resposta e pode assumir uma conversa pelo Chatwoot sem interromper a IA nas demais.",
+    features: [
+      "Triagem de pedidos de duas operações em um único WhatsApp",
+      "Consulta ao catálogo de produtos durante a conversa",
+      "Cálculo de orçamentos por área com base na tabela de preços",
+      "Transferência para a equipe no Chatwoot e pausa da IA por conversa",
+      "Painel com histórico de orçamentos e fila de casos para revisão"
+    ],
+    gallery: [
+      "/projects/assistente-comercial-whatsapp-01.webp",
+      "/projects/assistente-comercial-whatsapp-02.webp",
+      "/projects/assistente-comercial-whatsapp-transbordo.webp",
+      "/projects/assistente-comercial-whatsapp-03.webp",
+      "/projects/assistente-comercial-whatsapp-04.webp"
+    ],
+    image: "/projects/assistente-comercial-whatsapp.webp",
+    fullPageImage: "/projects/assistente-comercial-whatsapp.webp",
+    link: "",
+    year: "2026",
+    client: "Cliente confidencial",
+    type: "Assistente comercial para WhatsApp",
+    recent: true,
+    featured: true,
+  },
+  {
     id: "logoipsum-crm",
     title: "Sistema CRM & Gestão Empresarial",
     slug: "sistema-crm",
