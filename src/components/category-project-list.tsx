@@ -50,7 +50,7 @@ export function CategoryProjectList({ projects }: CategoryProjectListProps) {
                 }
               }}
               aria-label={`Abrir detalhes do projeto ${project.title}`}
-              className="relative aspect-[5/3] w-full overflow-hidden rounded-xl bg-neutral-100 border border-neutral-200/80 mb-3 block cursor-pointer transition-transform duration-300 outline-none select-none focus-visible:ring-2 focus-visible:ring-[#84cc16]"
+              className="relative aspect-[16/11] w-full overflow-hidden rounded-xl bg-neutral-100 border border-neutral-200/80 mb-3 block cursor-pointer transition-transform duration-300 outline-none select-none focus-visible:ring-2 focus-visible:ring-[#84cc16]"
             >
               <Image
                 src={getProjectImage(project, true)}

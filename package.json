@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "capture": "node capture-full.js",
+    "covers": "python3 scripts/project-covers.py",
     "test:capture": "node scripts/verify-capture.mjs",
     "test:modal": "node scripts/verify-modal.mjs",
     "typecheck": "tsc --noEmit"

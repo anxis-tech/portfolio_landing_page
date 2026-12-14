@@ -8,8 +8,7 @@ import {
   getProjectByIdOrSlug,
   profileData,
 } from "@/data/portfolio";
-import { getProjectImage } from "@/lib/project-image";
-import imageDetails from "@/data/project-images.json";
+import { getProjectDimensions, getProjectGallery, getProjectImage } from "@/lib/project-image";
 import { ArrowLeft, ArrowUpRight, Globe, CheckCircle2, Layers, Calendar, User, Building, FileText, Sparkles } from "lucide-react";
 import { TechBadge } from "@/components/ui/tech-badge";
 import { ProjectGalleryViewer } from "@/components/project-gallery-viewer";
@@ -51,16 +50,6 @@ export default async function ProjectDetailPage({ params }: Props) {
   if (!project) {
     notFound();
   }
-
-  const fullPageSrc = getProjectImage(project);
-  const dimensions = imageDetails[project.id as keyof typeof imageDetails] || {
-    width: 1200,
-    height: 3600,
-  };
-
-  const galleryImages = project.gallery && project.gallery.length > 0
-    ? project.gallery
-    : [];
 
   const otherProjects = getAllProjects()
     .filter((p) => p.id !== project.id && (project.id !== 'logoipsum-crm' || p.id !== 'mirele-fabro'))
@@ -106,9 +95,9 @@ export default async function ProjectDetailPage({ params }: Props) {
           <div className="w-full">
             <ProjectGalleryViewer
               projectTitle={project.title}
-              mainImageSrc={fullPageSrc}
-              galleryImages={galleryImages}
-              dimensions={dimensions}
+              mainImageSrc={getProjectImage(project)}
+              galleryImages={getProjectGallery(project)}
+              dimensions={getProjectDimensions(project)}
             />
           </div>
 
@@ -318,7 +307,7 @@ export default async function ProjectDetailPage({ params }: Props) {
                     href={`/projeto/${p.slug || p.id}`}
                     className="group flex flex-col bg-white rounded-2xl border border-neutral-200/80 p-4 shadow-2xs hover:shadow-md hover:-translate-y-1 transition-all duration-300"
                   >
-                    <div className="relative aspect-[16/10] w-full rounded-xl overflow-hidden bg-neutral-100 border border-neutral-200/60 mb-3">
+                    <div className="relative aspect-[16/11] w-full rounded-xl overflow-hidden bg-neutral-100 border border-neutral-200/60 mb-3">
                       <Image
                         src={img}
                         alt={p.title}

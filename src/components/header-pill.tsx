@@ -186,7 +186,7 @@ export function HeaderPill() {
                           href={previewProject.link}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="group/card relative aspect-[5/3] w-full overflow-hidden rounded-xl bg-neutral-100 border border-neutral-200/80 mb-2.5 block cursor-pointer"
+                          className="group/card relative aspect-[16/11] w-full overflow-hidden rounded-xl bg-neutral-100 border border-neutral-200/80 mb-2.5 block cursor-pointer"
                         >
                           <Image
                             src={getProjectImage(previewProject, true)}

@@ -89,7 +89,7 @@ export function ProjectGalleryViewer({
     activeSrc.includes("-cover") ||
     activeSrc.includes("logoipsum-crm") ||
     activeSrc.includes("drexgames-admin") ||
-    (dimensions ? dimensions.height <= dimensions.width * 1.3 : false);
+    (activeIndex === 0 && dimensions && dimensions.height <= dimensions.width * 1.3);
 
   // Estado do Modal de Zoom / Lightbox
   const [isZoomOpen, setIsZoomOpen] = useState(false);
@@ -178,7 +178,7 @@ export function ProjectGalleryViewer({
       {/* =========================================================================
           IMAGEM PRINCIPAL ATIVA (COM SCROLL VERTICAL SUAVE E SUPORTE A CARROSSEL)
          ========================================================================= */}
-      <div className="group relative w-full aspect-[16/10] sm:aspect-[16/10] bg-neutral-100 rounded-2xl sm:rounded-3xl overflow-hidden border border-neutral-200/90 shadow-[0_2px_12px_rgba(0,0,0,0.04)]">
+      <div className="group relative w-full aspect-[16/11] bg-neutral-100 rounded-2xl sm:rounded-3xl overflow-hidden border border-neutral-200/90 shadow-[0_2px_12px_rgba(0,0,0,0.04)]">
         {/* Badge flutuante de Zoom no topo direito */}
         <div className="absolute top-3 right-3 z-20 pointer-events-none transition-opacity duration-300 opacity-90 group-hover:opacity-100">
           <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-neutral-900/85 backdrop-blur-md text-white text-[11px] font-medium shadow-md border border-white/10">
@@ -251,7 +251,7 @@ export function ProjectGalleryViewer({
             }}
             className={`select-none transition-opacity duration-200 ${
               isCover
-                ? "w-full h-full object-cover object-top block"
+                ? "w-full h-full object-contain block"
                 : "w-full h-auto block"
             }`}
             loading="eager"

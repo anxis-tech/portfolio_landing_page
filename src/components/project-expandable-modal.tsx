@@ -3,11 +3,10 @@
 import React, { useEffect, useState, useRef, useCallback, useMemo } from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
-import { getProjectImage } from "@/lib/project-image";
+import { getProjectDimensions, getProjectGallery, getProjectImage } from "@/lib/project-image";
 import { X, ArrowUpRight, Globe, ChevronLeft, ChevronRight } from "lucide-react";
 import { Project } from "@/data/portfolio";
 import { TechBadge } from "@/components/ui/tech-badge";
-import imageDetails from "@/data/project-images.json";
 
 export interface ProjectModalOrigin {
   top: number;
@@ -47,19 +46,8 @@ export function ProjectExpandableModal({
   // Lista de imagens do projeto (Imagem principal + Galeria secundária)
   const images = useMemo(() => {
     if (!project) return [];
-    const mainSrc = getProjectImage(project);
-    const list: string[] = [mainSrc];
-
-    if (project.gallery && Array.isArray(project.gallery)) {
-      project.gallery
-        .filter((src) => src && typeof src === "string" && !src.includes("/previews/"))
-        .forEach((src) => {
-          if (!list.includes(src)) {
-            list.push(src);
-          }
-        });
-    }
-    return list;
+    const gallery = getProjectGallery(project).filter((src) => src && !src.includes("/previews/"));
+    return Array.from(new Set([getProjectImage(project), ...gallery]));
   }, [project]);
 
   // Sempre que o projeto mudar, reseta para a primeira imagem
@@ -166,7 +154,7 @@ export function ProjectExpandableModal({
   if (!project) return null;
 
   const hideProjectLink = project.id === "logoipsum-crm" || project.id === "anxis-copilot";
-  const dimensions = imageDetails[project.id as keyof typeof imageDetails] || { width: 1440, height: 3600 };
+  const dimensions = getProjectDimensions(project);
   const isExpanded = phase === "expanded";
 
   const isCover =
@@ -280,7 +268,7 @@ export function ProjectExpandableModal({
                     height={dimensions.height}
                     unoptimized
                     loading="eager"
-                    className={`block select-none ${isCover ? "w-full h-full object-cover object-top" : "w-full h-auto"}`}
+                    className={`block select-none ${isCover ? "w-full h-full object-contain" : "w-full h-auto"}`}
                   />
                 )}
 
@@ -305,7 +293,7 @@ export function ProjectExpandableModal({
                   className={`select-none transition-opacity duration-200 ${
                     activeImageIndex === 0 ? "absolute top-0 left-0" : "relative"
                   } ${
-                    isCover ? "w-full h-full object-cover object-top block" : "w-full h-auto block"
+                    isCover ? "w-full h-full object-contain block" : "w-full h-auto block"
                   } ${
                     screenshotStatus === "ready" || activeImageIndex > 0 ? "opacity-100" : "opacity-0"
                   }`}

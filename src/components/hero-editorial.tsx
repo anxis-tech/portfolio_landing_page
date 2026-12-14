@@ -265,7 +265,7 @@ export function HeroEditorial() {
                   return (
                     <div
                       key={`${p.id}-col1-${i}`}
-                      className="relative rounded-[5px] overflow-hidden border border-neutral-200/90 shadow-[0_2px_8px_rgba(0,0,0,0.05)] aspect-[16/10] bg-neutral-100 shrink-0"
+                      className="relative rounded-[5px] overflow-hidden border border-neutral-200/90 shadow-[0_2px_8px_rgba(0,0,0,0.05)] aspect-[16/11] bg-neutral-100 shrink-0"
                     >
                       <Image
                         src={img}
@@ -286,7 +286,7 @@ export function HeroEditorial() {
                   return (
                     <div
                       key={`${p.id}-col2-${i}`}
-                      className="relative rounded-[5px] overflow-hidden border border-neutral-200/90 shadow-[0_2px_8px_rgba(0,0,0,0.05)] aspect-[16/10] bg-neutral-100 shrink-0"
+                      className="relative rounded-[5px] overflow-hidden border border-neutral-200/90 shadow-[0_2px_8px_rgba(0,0,0,0.05)] aspect-[16/11] bg-neutral-100 shrink-0"
                     >
                       <Image
                         src={img}
@@ -307,7 +307,7 @@ export function HeroEditorial() {
                   return (
                     <div
                       key={`${p.id}-col3-${i}`}
-                      className="relative rounded-[5px] overflow-hidden border border-neutral-200/90 shadow-[0_2px_8px_rgba(0,0,0,0.05)] aspect-[16/10] bg-neutral-100 shrink-0"
+                      className="relative rounded-[5px] overflow-hidden border border-neutral-200/90 shadow-[0_2px_8px_rgba(0,0,0,0.05)] aspect-[16/11] bg-neutral-100 shrink-0"
                     >
                       <Image
                         src={img}

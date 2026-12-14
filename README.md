@@ -50,12 +50,27 @@ npm run test:capture
 
 A captura percorre a página até estabilizar a altura e aguarda fontes, imagens e
 fundos. Falhas preservam as imagens anteriores e geram um erro no relatório.
-A página completa é redimensionada sem cortes; versões menores alimentam os
-cards com rolagem no hover. O modal carrega a versão maior sob demanda.
+A página completa é redimensionada sem cortes e fica na galeria. Para sites
+sem uma capa cadastrada, a captura também serve de imagem de abertura.
 
 Os JPGs simplificados da primeira tela e o relatório `projects.json` ficam em
 `exports/99freelas/` (fora do Git e do conteúdo público do site). As descrições
 breves, sem links, ficam em `scripts/marketplace-descriptions.json`.
+
+## Capas do portfólio
+
+Para cada novo projeto, salve a imagem revisada em `public/projects/`, cadastre
+o projeto em `src/data/portfolio.ts` e rode `npm run covers -- id-do-projeto`.
+Para regenerar o conjunto, use `npm run covers`. A arte original do Assistente
+Comercial é a referência e não é sobrescrita. Não use `npm run capture` para
+regenerar capas de sistemas com capturas manuais.
+
+O gerador local usa macOS com Helvetica Neue, Python 3 com Pillow e NumPy e
+Node.js 22.18+. Em `scripts/project-covers.py`, ajuste `LABELS` para títulos
+curtos e `project_panel` se precisar de um recorte específico. Confira o título,
+a categoria e os dados sensíveis tanto na capa quanto nas imagens da galeria.
+Inclua os WebP de `public/projects/covers/` (1600 × 1100 e 880 × 605) e
+`src/data/project-covers.json` na mesma publicação. O build não exige Python.
 
 ## Verificação do pop-up dos projetos
 
