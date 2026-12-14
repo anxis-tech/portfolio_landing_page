@@ -16,6 +16,7 @@ PANEL = (1392, 783)
 LIME = '#d8ff7c'
 INK = '#0d191b'
 LABELS = {
+    'clube-dos-achados': ('Clube dos Achados', 'SISTEMA WEB   /   LINKS DE AFILIADOS'),
     'logoipsum-crm': ('Sistema CRM', 'SISTEMA WEB   /   GESTÃO COMERCIAL'),
     'anxis-copilot': ('ANXIS Copilot', 'INTELIGÊNCIA ARTIFICIAL   /   CRM'),
     'mirele-fabro': ('Mirele Fabro', 'LANDING PAGE   /   PSICOLOGIA INFANTIL'),
@@ -128,6 +129,8 @@ def copilot_panel(screen):
 
 
 def project_panel(project_id, screen):
+    if project_id == 'clube-dos-achados':
+        return ImageOps.fit(screen, PANEL, Image.Resampling.LANCZOS, centering=(.5, .40))
     if project_id == 'logoipsum-crm':
         return crm_panel(screen)
     if project_id == 'anxis-copilot':

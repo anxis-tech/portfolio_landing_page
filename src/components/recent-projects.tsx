@@ -26,11 +26,11 @@ interface FilterCategory {
 
 const FILTER_CATEGORIES: FilterCategory[] = [
   { id: "all", label: "Todos os Projetos", icon: LayoutGrid },
+  { id: "chatbots", label: "Chatbots & IA", icon: Bot },
+  { id: "sistemas", label: "Sistemas & CRM", icon: LayoutDashboard },
   { id: "landing-pages", label: "Landing Pages", icon: Rocket },
   { id: "ecommerce", label: "E-commerce & Lojas", icon: ShoppingBag },
   { id: "institucional", label: "Sites Institucionais", icon: Building2 },
-  { id: "sistemas", label: "Sistemas & CRM", icon: LayoutDashboard },
-  { id: "chatbots", label: "Chatbots & IA", icon: Bot },
   { id: "parcerias", label: "Parcerias com Agências", icon: Handshake },
 ];
 
