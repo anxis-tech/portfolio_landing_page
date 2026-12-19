@@ -4,25 +4,15 @@ import { useEffect, useRef, useState } from "react";
 import { Pause, Play, Volume2, VolumeX } from "lucide-react";
 import { comparisonDuration, videoProjects, type VideoProject } from "@/data/video-projects";
 
-const versions = [
-  { label: "Antes", file: "antes" },
-  { label: "Depois", file: "depois" },
-] as const;
-
-type PausePair = () => void;
-
 function VideoComparison({
   project,
   activate,
 }: {
   project: VideoProject;
-  activate: (pause: PausePair) => void;
+  activate: (video: HTMLVideoElement) => void;
 }) {
-  const before = useRef<HTMLVideoElement>(null);
-  const after = useRef<HTMLVideoElement>(null);
-  const requested = useRef(false);
-  const attempt = useRef(0);
-  const position = useRef(0);
+  const player = useRef<HTMLVideoElement>(null);
+  const pendingSeek = useRef<number | null>(null);
   const [time, setTime] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState(false);
@@ -30,123 +20,59 @@ function VideoComparison({
   const mediaPath = `/videos/${project.slug}`;
 
   useEffect(() => {
-    const videos = [before.current, after.current];
-    return () => {
-      requested.current = false;
-      attempt.current += 1;
-      videos.forEach((video) => video?.pause());
-    };
+    const video = player.current;
+    return () => video?.pause();
   }, []);
 
-  function pause() {
-    requested.current = false;
-    attempt.current += 1;
-    before.current?.pause();
-    after.current?.pause();
-    setPlaying(false);
-  }
-
   function fail() {
-    pause();
+    setPlaying(false);
     setFailed(true);
   }
 
-  function align(video: HTMLVideoElement, target: number) {
-    if (video.readyState >= HTMLMediaElement.HAVE_METADATA) {
-      video.currentTime = Math.min(target, video.duration);
-    }
-  }
-
   function seek(target: number) {
-    position.current = target;
-    setTime(target);
-    if (before.current) align(before.current, target);
-    if (after.current) align(after.current, target);
-  }
-
-  function finishPlayback() {
-    if (!requested.current) return;
-    pause();
-    position.current = comparisonDuration;
-    setTime(comparisonDuration);
-
-    for (const video of [before.current, after.current]) {
-      if (video && !video.ended && video.currentTime !== comparisonDuration) {
-        align(video, comparisonDuration);
-      }
+    const video = player.current;
+    if (video && video.readyState >= HTMLMediaElement.HAVE_METADATA && !video.error) {
+      video.currentTime = Math.min(target, video.duration);
+    } else {
+      // Remember a position chosen before the first play without loading the MP4.
+      pendingSeek.current = target;
+      setTime(target);
     }
   }
 
-  function playMedia() {
-    const generation = attempt.current;
-    for (const video of [before.current, after.current]) {
-      if (video?.paused) {
-        void video.play().catch((error: unknown) => {
-          if (generation !== attempt.current || !requested.current) return;
-          if (error instanceof DOMException && error.name === "AbortError") return;
-          fail();
-        });
-      }
+  function updatePosition(video: HTMLVideoElement) {
+    if (pendingSeek.current === null) {
+      setTime(Math.min(video.currentTime, comparisonDuration));
     }
   }
 
   function togglePlayback() {
-    if (requested.current) {
-      pause();
+    const video = player.current;
+    if (!video) return;
+    if (!video.paused && !video.ended) {
+      video.pause();
       return;
     }
-    const videos = [before.current, after.current];
-    if (!videos[0] || !videos[1]) return;
 
-    activate(pause);
+    activate(video);
     setFailed(false);
-    if (position.current >= comparisonDuration || videos.some((video) => video?.ended)) seek(0);
-    videos.forEach((video, index) => {
-      if (video && (!video.hasAttribute("src") || video.error)) {
-        video.preload = "auto";
-        video.src = `${mediaPath}/${versions[index].file}.mp4`;
-        video.load();
-      }
+    if (video.ended || (pendingSeek.current ?? video.currentTime) >= comparisonDuration) seek(0);
+
+    if (!video.hasAttribute("src") || video.error) {
+      pendingSeek.current ??= video.currentTime;
+      video.src = `${mediaPath}/comparativo.mp4`;
+    }
+
+    // Keep play in the click handler so the browser can use its user activation.
+    void video.play().catch((error: unknown) => {
+      if (error instanceof DOMException && error.name === "AbortError") return;
+      fail();
     });
-    requested.current = true;
-    setPlaying(true);
-    playMedia();
   }
 
   function toggleSound() {
-    const next = !soundEnabled;
-    if (after.current) after.current.muted = !next;
-    setSoundEnabled(next);
-  }
-
-  function resumeWhenReady() {
-    const master = before.current;
-    const follower = after.current;
-    if (!requested.current || !master || !follower) return;
-    if (master.seeking || follower.seeking) return;
-    if (
-      master.readyState < HTMLMediaElement.HAVE_FUTURE_DATA ||
-      follower.readyState < HTMLMediaElement.HAVE_FUTURE_DATA
-    ) return;
-    if (Math.abs(follower.currentTime - master.currentTime) > 0.12) {
-      align(follower, master.currentTime);
-    }
-    playMedia();
-  }
-
-  function updatePosition() {
-    const master = before.current;
-    const follower = after.current;
-    if (!requested.current || !master || !follower || master.seeking) return;
-    if (master.currentTime >= comparisonDuration) {
-      finishPlayback();
-      return;
-    }
-    position.current = master.currentTime;
-    setTime(master.currentTime);
-    if (!follower.seeking && Math.abs(follower.currentTime - master.currentTime) > 0.15) {
-      align(follower, master.currentTime);
-    }
+    const video = player.current;
+    if (video) video.muted = !video.muted;
   }
 
   const buttonStyle = "inline-grid size-11 shrink-0 place-items-center rounded-full border border-neutral-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-950";
@@ -155,34 +81,47 @@ function VideoComparison({
 
   return (
     <article aria-labelledby={titleId} className="min-w-0">
-      <div className="grid grid-cols-2 gap-2 sm:gap-3">
-        {versions.map(({ label, file }, index) => (
-          <figure key={file} className="min-w-0">
-            <figcaption className="mb-1.5 text-sm font-bold text-neutral-950">{label}</figcaption>
-            <video
-              ref={index === 0 ? before : after}
-              aria-label={`${project.title} · ${label}`}
-              className="block aspect-[9/16] w-full object-cover"
-              poster={`${mediaPath}/${file}.jpg`}
-              preload="none"
-              playsInline
-              muted={index === 0 || !soundEnabled}
-              disablePictureInPicture
-              onLoadedMetadata={(event) => align(event.currentTarget, position.current)}
-              onWaiting={() => {
-                if (requested.current) (index === 0 ? after : before).current?.pause();
-              }}
-              onCanPlay={resumeWhenReady}
-              onSeeked={resumeWhenReady}
-              onTimeUpdate={index === 0 ? updatePosition : undefined}
-              onEnded={(event) => {
-                if (event.currentTarget.ended) finishPlayback();
-              }}
-              onError={fail}
-            />
-          </figure>
-        ))}
-      </div>
+      <figure>
+        <figcaption className="mb-1.5 grid grid-cols-2 text-sm font-bold text-neutral-950">
+          <span>Antes</span>
+          <span className="pl-2">Depois</span>
+        </figcaption>
+        <div className="relative">
+          <video
+            ref={player}
+            aria-label={`${project.title} · Antes à esquerda e Depois à direita`}
+            className="block h-auto w-full object-contain"
+            width={720}
+            height={640}
+            poster={`${mediaPath}/comparativo.jpg`}
+            preload="none"
+            playsInline
+            muted={!soundEnabled}
+            disablePictureInPicture
+            onLoadedMetadata={(event) => {
+              const video = event.currentTarget;
+              const target = pendingSeek.current;
+              pendingSeek.current = null;
+              if (target !== null && target !== video.currentTime) seek(target);
+              updatePosition(video);
+            }}
+            onPlay={() => setPlaying(true)}
+            onPause={() => setPlaying(false)}
+            onTimeUpdate={(event) => updatePosition(event.currentTarget)}
+            onSeeked={(event) => updatePosition(event.currentTarget)}
+            onEnded={(event) => {
+              setPlaying(false);
+              updatePosition(event.currentTarget);
+            }}
+            onVolumeChange={(event) => setSoundEnabled(!event.currentTarget.muted)}
+            onError={fail}
+          />
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 left-1/2 w-[2px] -translate-x-1/2 bg-[#d8ff7c]"
+          />
+        </div>
+      </figure>
 
       <div className="mt-2 flex items-center gap-2">
         <button
@@ -241,7 +180,7 @@ function VideoComparison({
 }
 
 export function VideoComparisons() {
-  const activePause = useRef<PausePair | null>(null);
+  const activePlayer = useRef<HTMLVideoElement | null>(null);
 
   return (
     <div className="mx-auto grid max-w-5xl gap-x-6 gap-y-8 md:grid-cols-2">
@@ -249,9 +188,10 @@ export function VideoComparisons() {
         <VideoComparison
           key={project.slug}
           project={project}
-          activate={(pause) => {
-            activePause.current?.();
-            activePause.current = pause;
+          activate={(video) => {
+            if (activePlayer.current === video) return;
+            activePlayer.current?.pause();
+            activePlayer.current = video;
           }}
         />
       ))}

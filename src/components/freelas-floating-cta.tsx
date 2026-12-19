@@ -4,26 +4,43 @@ import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { ArrowUpRight } from "lucide-react";
+import { videoCategorySlug } from "@/data/video-projects";
 
-export function FreelasFloatingCTA() {
+const profileLink = {
+  href: "https://www.99freelas.com.br/user/anxis",
+  target: "_blank",
+  rel: "noopener noreferrer",
+};
+
+export function FreelasFloatingCTA({ placement = "floating" }: { placement?: "floating" | "inline" }) {
   const pathname = usePathname();
-  const [isFramed, setIsFramed] = useState(false);
+  const inline = placement === "inline";
+  const isVideoPage = pathname?.replace(/\/$/, "") === `/projetos/${videoCategorySlug}`;
+  const [isFramed, setIsFramed] = useState(inline);
 
   useEffect(() => {
     try {
-      if (typeof window !== "undefined" && window.self !== window.top) {
-        setIsFramed(true);
-      }
+      setIsFramed(window.self !== window.top);
     } catch {
       setIsFramed(true);
     }
   }, []);
 
-  if (
-    isFramed ||
-    (pathname && (pathname.startsWith("/drexgames-admin")))
-  ) {
+  if (isFramed || pathname?.startsWith("/drexgames-admin") || inline !== isVideoPage) {
     return null;
+  }
+
+  if (inline) {
+    return (
+      <a
+        {...profileLink}
+        aria-label="Ver perfil no 99Freelas (abre em nova guia)"
+        className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-full border border-neutral-200 bg-white px-5 text-[13px] font-medium text-neutral-900 hover:bg-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-950 print:hidden"
+      >
+        <span>Ver perfil no 99Freelas</span>
+        <ArrowUpRight size={14} aria-hidden="true" />
+      </a>
+    );
   }
 
   return (
@@ -32,9 +49,7 @@ export function FreelasFloatingCTA() {
       className="fixed bottom-5 right-5 sm:bottom-6 sm:right-6 z-40 print:hidden select-none max-w-[calc(100vw-2.5rem)]"
     >
       <a
-        href="https://www.99freelas.com.br/user/anxis"
-        target="_blank"
-        rel="noopener noreferrer"
+        {...profileLink}
         title="Me contrate para seu projeto no 99Freelas (+85 avaliações 5 estrelas)"
         aria-label="Me contrate para seu projeto no 99Freelas (abre em nova guia)"
         className="group relative flex items-center gap-2.5 sm:gap-3 cursor-pointer outline-none focus:outline-none focus:ring-0 focus-visible:outline-none focus-visible:ring-0 select-none"
