@@ -1,3 +1,5 @@
+import { videoCategorySlug, videoProjects } from "./video-projects";
+
 export interface ProfileInfo {
   name: string;
   role: string;
@@ -163,6 +165,12 @@ export const categoriesData: ProjectCategory[] = [
     title: "Projetos em Parceria",
     description:
       "Projetos desenvolvidos em colaboração técnica e de interface com agências digitais e estúdios de design.",
+  },
+  {
+    slug: videoCategorySlug,
+    name: "Edição de vídeos",
+    title: "Edição de vídeos",
+    description: "Compare trechos de 10 segundos e veja como a montagem, a cor e o som mudam cada peça.",
   },
 ];
 
@@ -737,4 +745,10 @@ export function getProjectByIdOrSlug(idOrSlug: string): Project | undefined {
   return projectsData.find(
     (p) => p.id.toLowerCase() === normalized || p.slug.toLowerCase() === normalized
   );
+}
+
+export function getCategoryProjectCount(categorySlug: string): number {
+  return categorySlug === videoCategorySlug
+    ? videoProjects.length
+    : getProjectsByCategory(categorySlug).length;
 }

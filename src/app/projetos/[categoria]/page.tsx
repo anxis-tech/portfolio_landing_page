@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import {
   categoriesData,
   getCategoryBySlug,
+  getCategoryProjectCount,
   getProjectsByCategory,
   profileData,
 } from "@/data/portfolio";
@@ -13,6 +14,9 @@ import { FooterEditorial } from "@/components/footer-editorial";
 import { GlobalDotBackground } from "@/components/ui/global-dot-background";
 import { CategoryProjectList } from "@/components/category-project-list";
 import { CategoryFilterDropdown } from "@/components/category-filter-dropdown";
+
+import { VideoComparisons } from "@/components/video-comparisons";
+import { videoCategorySlug } from "@/data/video-projects";
 
 type Props = {
   params: Promise<{ categoria: string }>;
@@ -48,6 +52,8 @@ export default async function CategoryProjectsPage({ params }: Props) {
     notFound();
   }
 
+  const isVideoCategory = category.slug === videoCategorySlug;
+  const projectCount = getCategoryProjectCount(category.slug);
   const projects = getProjectsByCategory(category.slug);
 
   return (
@@ -103,7 +109,7 @@ export default async function CategoryProjectsPage({ params }: Props) {
               categories={categoriesData}
               currentCategorySlug={category.slug}
               projectCounts={categoriesData.reduce((acc, cat) => {
-                acc[cat.slug] = getProjectsByCategory(cat.slug).length;
+                acc[cat.slug] = getCategoryProjectCount(cat.slug);
                 return acc;
               }, {} as Record<string, number>)}
             />
@@ -119,7 +125,7 @@ export default async function CategoryProjectsPage({ params }: Props) {
             </p>
 
             <div className="flex items-center gap-2 text-[12px] text-neutral-400 font-mono shrink-0">
-              <span>{projects.length} {projects.length === 1 ? "projeto listado" : "projetos listados"}</span>
+              <span>{projectCount} {projectCount === 1 ? "projeto listado" : "projetos listados"}</span>
             </div>
           </div>
         </div>
@@ -128,7 +134,9 @@ export default async function CategoryProjectsPage({ params }: Props) {
             GRADE DE PROJETOS EM 3 COLUNAS (FULL-WIDTH, SEM SIDEBAR)
            ========================================================================= */}
         <div className="w-full">
-          {projects.length === 0 ? (
+          {isVideoCategory ? (
+            <VideoComparisons />
+          ) : projects.length === 0 ? (
             <div className="py-16 text-center text-neutral-500 border border-dashed border-neutral-200 rounded-2xl">
               <p>Nenhum projeto encontrado nesta categoria no momento.</p>
               <Link

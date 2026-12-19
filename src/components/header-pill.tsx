@@ -5,7 +5,9 @@ import Image from "next/image";
 import { getProjectImage } from "@/lib/project-image";
 import Link from "next/link";
 import { ArrowUpRight, Menu, X, ChevronDown, FolderGit2, Sparkles } from "lucide-react";
-import { getAllCategories, getProjectsByCategory, ProjectCategory, Project } from "@/data/portfolio";
+import { getAllCategories, getCategoryProjectCount, getProjectsByCategory, ProjectCategory, Project } from "@/data/portfolio";
+
+import { videoCategorySlug } from "@/data/video-projects";
 
 export function HeaderPill() {
   const [activeSection, setActiveSection] = useState<string>("inicio");
@@ -125,13 +127,14 @@ export function HeaderPill() {
 
                   {categories.map((cat) => {
                     const isSelected = selectedCategory.slug === cat.slug;
-                    const count = getProjectsByCategory(cat.slug).length;
+                    const count = getCategoryProjectCount(cat.slug);
 
                     return (
                       <Link
                         key={cat.slug}
                         href={`/projetos/${cat.slug}`}
                         onMouseEnter={() => setSelectedCategory(cat)}
+                        onFocus={() => setSelectedCategory(cat)}
                         onClick={() => setIsProjectsMenuOpen(false)}
                         className={`group flex items-center justify-between px-3 py-2 rounded-xl text-[13px] font-medium transition-all duration-150 ${
                           isSelected
@@ -167,7 +170,19 @@ export function HeaderPill() {
 
                 {/* Coluna Direita: Preview do Projeto da Categoria em Hover */}
                 <div className="flex flex-col justify-between pl-1">
-                  {previewProject ? (
+                  {selectedCategory.slug === videoCategorySlug ? (
+                    <div className="flex h-full flex-col justify-center gap-3 rounded-xl border border-neutral-200 bg-neutral-50 p-4">
+                      <p className="text-sm font-semibold text-neutral-900">{selectedCategory.name}</p>
+                      <p className="text-xs text-neutral-600">{selectedCategory.description}</p>
+                      <Link
+                        href={`/projetos/${videoCategorySlug}`}
+                        onClick={() => setIsProjectsMenuOpen(false)}
+                        className="inline-flex w-fit items-center gap-1 text-xs font-semibold text-neutral-900 underline underline-offset-4"
+                      >
+                        Ver comparações <ArrowUpRight size={12} />
+                      </Link>
+                    </div>
+                  ) : previewProject ? (
                     <div className="flex flex-col h-full justify-between">
                       <div>
                         {/* Tag da categoria ativa */}
@@ -327,7 +342,7 @@ export function HeaderPill() {
                 >
                   <span>{cat.name}</span>
                   <span className="text-[10px] font-mono text-neutral-400">
-                    {getProjectsByCategory(cat.slug).length}
+                    {getCategoryProjectCount(cat.slug)}
                   </span>
                 </Link>
               ))}
