@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Pause, Play } from "lucide-react";
+import { Pause, Play, Volume2, VolumeX } from "lucide-react";
 import { comparisonDuration, videoProjects, type VideoProject } from "@/data/video-projects";
 
 const versions = [
@@ -9,8 +9,6 @@ const versions = [
   { label: "Depois", file: "depois" },
 ] as const;
 
-type Version = 0 | 1;
-type Audio = "off" | Version;
 type PausePair = () => void;
 
 function VideoComparison({
@@ -27,8 +25,7 @@ function VideoComparison({
   const position = useRef(0);
   const [time, setTime] = useState(0);
   const [playing, setPlaying] = useState(false);
-  const [visible, setVisible] = useState<Version>(1);
-  const [audio, setAudio] = useState<Audio>("off");
+  const [soundEnabled, setSoundEnabled] = useState(false);
   const [failed, setFailed] = useState(false);
   const mediaPath = `/videos/${project.slug}`;
 
@@ -116,13 +113,10 @@ function VideoComparison({
     playMedia();
   }
 
-  function changeAudio(next: Audio) {
-    // Mute both first so changing versions cannot briefly mix both tracks.
-    if (before.current) before.current.muted = true;
-    if (after.current) after.current.muted = true;
-    if (next === 0 && before.current) before.current.muted = false;
-    if (next === 1 && after.current) after.current.muted = false;
-    setAudio(next);
+  function toggleSound() {
+    const next = !soundEnabled;
+    if (after.current) after.current.muted = !next;
+    setSoundEnabled(next);
   }
 
   function resumeWhenReady() {
@@ -155,75 +149,52 @@ function VideoComparison({
     }
   }
 
-  const buttonStyle = "min-h-11 rounded-full border border-neutral-300 px-4 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-950";
+  const buttonStyle = "inline-grid size-11 shrink-0 place-items-center rounded-full border border-neutral-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-950";
   const titleId = `video-${project.slug}`;
+  const playbackLabel = failed ? "Tentar reproduzir novamente" : playing ? "Pausar" : "Reproduzir";
 
   return (
-    <article aria-labelledby={titleId} className="rounded-3xl border border-neutral-200 bg-white p-4 sm:p-7">
-      <h2 id={titleId} className="font-serif-editorial text-2xl text-neutral-950 sm:text-3xl">{project.title}</h2>
-      <p className="mt-2 max-w-2xl text-sm leading-relaxed text-neutral-600">{project.description}</p>
-
-      <div role="group" aria-label={`Versão exibida de ${project.title}`} className="mt-5 flex gap-2 md:hidden">
-        {versions.map(({ label }, index) => (
-          <button
-            key={label}
-            type="button"
-            aria-pressed={visible === index}
-            className={`${buttonStyle} ${visible === index ? "bg-neutral-950 text-white" : "bg-white"}`}
-            onClick={() => setVisible(index === 0 ? 0 : 1)}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
-
-      <div className="relative mt-4 grid gap-4 md:grid-cols-2">
+    <article aria-labelledby={titleId} className="min-w-0">
+      <div className="grid grid-cols-2 gap-2 sm:gap-3">
         {versions.map(({ label, file }, index) => (
-          <figure
-            key={file}
-            className={`relative min-w-0 ${visible === index ? "" : "absolute inset-0 opacity-0 md:relative md:inset-auto md:opacity-100"}`}
-          >
-            <figcaption className="hidden bg-white px-1 pb-2 text-sm font-medium text-neutral-950 md:block">
-              {label}
-            </figcaption>
-            <div className="overflow-hidden rounded-2xl bg-neutral-950">
-              <video
-                ref={index === 0 ? before : after}
-                aria-label={`${project.title} · ${label}`}
-                className="mx-auto block aspect-[9/16] w-full max-w-[18rem] object-contain"
-                poster={`${mediaPath}/${file}.jpg`}
-                preload="none"
-                playsInline
-                muted={audio !== index}
-                disablePictureInPicture
-                onLoadedMetadata={(event) => align(event.currentTarget, position.current)}
-                onWaiting={() => {
-                  if (requested.current) (index === 0 ? after : before).current?.pause();
-                }}
-                onCanPlay={resumeWhenReady}
-                onSeeked={resumeWhenReady}
-                onTimeUpdate={index === 0 ? updatePosition : undefined}
-                onEnded={(event) => {
-                  if (event.currentTarget.ended) finishPlayback();
-                }}
-                onError={fail}
-              />
-            </div>
+          <figure key={file} className="min-w-0">
+            <figcaption className="mb-1.5 text-sm font-bold text-neutral-950">{label}</figcaption>
+            <video
+              ref={index === 0 ? before : after}
+              aria-label={`${project.title} · ${label}`}
+              className="block aspect-[9/16] w-full object-cover"
+              poster={`${mediaPath}/${file}.jpg`}
+              preload="none"
+              playsInline
+              muted={index === 0 || !soundEnabled}
+              disablePictureInPicture
+              onLoadedMetadata={(event) => align(event.currentTarget, position.current)}
+              onWaiting={() => {
+                if (requested.current) (index === 0 ? after : before).current?.pause();
+              }}
+              onCanPlay={resumeWhenReady}
+              onSeeked={resumeWhenReady}
+              onTimeUpdate={index === 0 ? updatePosition : undefined}
+              onEnded={(event) => {
+                if (event.currentTarget.ended) finishPlayback();
+              }}
+              onError={fail}
+            />
           </figure>
         ))}
       </div>
 
-      <div className="mt-4 flex flex-wrap items-center gap-3">
+      <div className="mt-2 flex items-center gap-2">
         <button
           type="button"
-          className={`${buttonStyle} inline-flex items-center gap-2 bg-[#d8ff7c] text-neutral-950`}
+          className={`${buttonStyle} bg-[#d8ff7c] text-neutral-950`}
           onClick={togglePlayback}
-          aria-label={`${failed ? "Tentar reproduzir novamente" : playing ? "Pausar" : "Reproduzir"} · ${project.title}`}
+          aria-label={`${playbackLabel} · ${project.title}`}
+          title={playbackLabel}
         >
           {playing ? <Pause size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}
-          {failed ? "Tentar novamente" : playing ? "Pausar" : "Reproduzir"}
         </button>
-        <label className="flex min-w-[12rem] flex-1 items-center gap-3 text-sm text-neutral-700">
+        <label className="flex min-w-0 flex-1 items-center gap-2 text-xs text-neutral-700">
           <span className="sr-only">Posição das duas versões de {project.title}</span>
           <input
             type="range"
@@ -233,30 +204,29 @@ function VideoComparison({
             value={time}
             onChange={(event) => seek(Number(event.target.value))}
             aria-valuetext={`${time.toFixed(1).replace(".", ",")} segundos de ${comparisonDuration}`}
-            className="h-11 min-w-0 flex-1 accent-neutral-950"
+            className="h-11 w-full min-w-0 flex-1 accent-neutral-950 focus-visible:outline-2 focus-visible:outline-neutral-950"
           />
           <span className="shrink-0 tabular-nums" aria-hidden="true">{Math.floor(time)} / {comparisonDuration} s</span>
         </label>
-        <label className="flex items-center gap-2 text-sm text-neutral-700">
-          Som <span className="sr-only">de {project.title}</span>
-          <select
-            className={`${buttonStyle} bg-white`}
-            value={audio}
-            onChange={(event) => {
-              const value = event.target.value;
-              changeAudio(value === "0" ? 0 : value === "1" ? 1 : "off");
-            }}
-          >
-            <option value="off">Sem som</option>
-            {project.beforeHasAudio && <option value={0}>Antes</option>}
-            <option value={1}>Depois</option>
-          </select>
-        </label>
+        <button
+          type="button"
+          className={`${buttonStyle} text-neutral-950`}
+          onClick={toggleSound}
+          aria-label={`Som do Depois · ${project.title}`}
+          aria-pressed={soundEnabled}
+          title={soundEnabled ? "Desativar som" : "Ativar som"}
+        >
+          {soundEnabled ? <Volume2 size={16} aria-hidden="true" /> : <VolumeX size={16} aria-hidden="true" />}
+        </button>
       </div>
       {failed && <p role="status" className="mt-3 text-sm text-neutral-700">Não foi possível carregar a comparação.</p>}
 
-      <details className="mt-5 border-t border-neutral-200 pt-3 text-sm leading-relaxed text-neutral-700">
-        <summary className="w-fit cursor-pointer py-2 font-semibold text-neutral-950">Fontes e licenças</summary>
+      <h2 id={titleId} className="mt-2 text-base font-semibold text-neutral-950">{project.title}</h2>
+      <p className="mt-1 text-sm text-neutral-600">{project.description}</p>
+
+      <details className="mt-2 border-t border-neutral-200 text-sm leading-relaxed text-neutral-700">
+        <summary className="w-fit cursor-pointer py-2 font-semibold text-neutral-950 focus-visible:outline-2 focus-visible:outline-neutral-950">Fontes e licenças</summary>
+        <p className="mb-2">O Antes usa as tomadas sincronizadas com o Depois e reenquadradas em formato vertical.</p>
         <p className="mb-3">{project.creditText}</p>
         <ul className="space-y-2">
           {[...project.sources, ...project.licenses].map(({ label, href }) => (
@@ -274,7 +244,7 @@ export function VideoComparisons() {
   const activePause = useRef<PausePair | null>(null);
 
   return (
-    <div className="grid gap-8">
+    <div className="mx-auto grid max-w-5xl gap-x-6 gap-y-8 md:grid-cols-2">
       {videoProjects.map((project) => (
         <VideoComparison
           key={project.slug}

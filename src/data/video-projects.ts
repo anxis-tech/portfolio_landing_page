@@ -7,7 +7,6 @@ export type VideoProject = {
   slug: string;
   title: string;
   description: string;
-  beforeHasAudio: boolean;
   creditText: string;
   sources: CreditLink[];
   licenses: CreditLink[];
@@ -20,9 +19,8 @@ export const videoProjects: VideoProject[] = [
   {
     slug: "auren",
     title: "AUREN Nº 01",
-    description: "Estudo para uma marca fictícia de perfume. O Antes reúne planos originais de acervo sem trilha, com cortes e ajustes de velocidade já alinhados ao Depois para facilitar a comparação. O depois combina montagem, cor, tipografia e trilha de piano.",
-    beforeHasAudio: false,
-    creditText: "Edição conceitual independente, sem associação comercial com os participantes das filmagens. Adaptação com cortes, reenquadramento, mudanças de velocidade, cor e títulos.",
+    description: "Cor, tipografia e trilha de piano.",
+    creditText: "Estudo para uma marca fictícia de perfume. O Antes usa planos de acervo sem trilha, com cortes e velocidade alinhados ao Depois. Edição conceitual independente, sem associação comercial com os participantes das filmagens. Adaptação com cortes, reenquadramento, mudanças de velocidade, cor e títulos.",
     sources: [
       { label: "MART PRODUCTION · Mulher e frasco de perfume", href: "https://www.pexels.com/video/a-beautiful-woman-touching-a-perfume-bottle-8453909/" },
       { label: "MART PRODUCTION · Frasco em primeiro plano", href: "https://www.pexels.com/video/a-bottle-of-perfume-in-front-of-a-beautiful-woman-8447650/" },
@@ -37,8 +35,7 @@ export const videoProjects: VideoProject[] = [
   {
     slug: "primeiro-time",
     title: "O primeiro time",
-    description: "Reedição independente de uma entrevista em que Renato Freitas fala sobre as primeiras decisões de quem abre uma empresa.",
-    beforeHasAudio: true,
+    description: "Cortes e legendas para destacar a fala.",
     creditText: "Trecho de “Entrevista com RENATO FREITAS, fundador da 99”, de TVSIMI - INOVAÇÃO, publicado em 20 de março de 2018. Adaptação com seleção de falas, cortes, reenquadramento vertical, aproximações, imagens de apoio da mesma matéria, tratamento de som, tipografia, legendas e capa. Sem vínculo comercial ou endosso de Renato Freitas, da 99 ou da TVSIMI.",
     sources: [
       { label: "Assistir à entrevista no Wikimedia Commons", href: "https://commons.wikimedia.org/wiki/File:Entrevista_com_RENATO_FREITAS,_fundador_da_99.webm" },
@@ -49,9 +46,8 @@ export const videoProjects: VideoProject[] = [
   {
     slug: "soniq",
     title: "SONIQ",
-    description: "Estudo para uma marca fictícia de fones. O Antes reúne planos originais de acervo sem trilha, com cortes e ajustes de velocidade já alinhados ao Depois para facilitar a comparação. O depois alterna coreografia, detalhes dos fones e tipografia animada ao ritmo da trilha.",
-    beforeHasAudio: false,
-    creditText: "Edição conceitual independente, sem associação comercial com os participantes das filmagens. Adaptação com cortes, reenquadramento, mudanças de velocidade, cor e títulos. Os fones aparecem como uma coleção de modelos.",
+    description: "Coreografia e cortes no ritmo da trilha.",
+    creditText: "Estudo para uma marca fictícia de fones. O Antes usa planos de acervo sem trilha, com cortes e velocidade alinhados ao Depois. Edição conceitual independente, sem associação comercial com os participantes das filmagens. Adaptação com cortes, reenquadramento, mudanças de velocidade, cor e títulos. Os fones aparecem como uma coleção de modelos.",
     sources: [
       { label: "Mixkit · Dança em fundo vermelho", href: "https://mixkit.co/free-stock-video/man-dancing-hip-hop-on-a-red-background-51760/" },
       { label: "Mixkit · Dança com luzes", href: "https://mixkit.co/free-stock-video/hip-hop-style-man-dancing-with-party-lights-51772/" },
