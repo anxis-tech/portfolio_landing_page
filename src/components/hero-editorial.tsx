@@ -117,33 +117,20 @@ export function HeroEditorial() {
               <span className="font-medium text-neutral-800 whitespace-nowrap">
                 <NumberTicker value={85} prefix="+" duration={1200} /> avaliações no
               </span>
-              <a
-                href="https://www.99freelas.com.br/user/anxis"
-                target="_blank"
-                rel="noopener noreferrer"
-                title="Ver perfil oficial de Mateus Oliveira no 99Freelas"
-                className="inline-flex items-center px-2 py-0.5 rounded-md bg-[#00adef] shadow-2xs hover:brightness-110 active:scale-95 transition-all cursor-pointer shrink-0"
-              >
+              <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-[#00adef] shadow-2xs shrink-0">
                 <Image
                   src="/badges/99freelas-logo.png"
                   alt="99Freelas"
                   width={78}
                   height={20}
                   className="h-[15px] sm:h-[16px] w-auto object-contain align-middle"
-                />
-              </a>
+                />              </span>
             </div>
 
             <div className="flex items-center gap-2.5 sm:gap-3">
-              <a
-                href="https://www.99freelas.com.br/user/anxis"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-1.5 text-[15px] sm:text-[16px] font-bold text-neutral-950 font-mono tracking-tight hover:text-neutral-700 transition-colors"
-              >
+              <span className="flex items-center gap-1.5 text-[15px] sm:text-[16px] font-bold text-neutral-950 font-mono tracking-tight">
                 <Star size={16} className="fill-amber-400 text-amber-400 shrink-0" />
-                <span>5.0</span>
-              </a>
+                <span>5.0</span>              </span>
 
               {/* Avatares de clientes sobrepostos com tamanho aprimorado (25px) */}
               <div className="flex items-center -space-x-1.5 py-0.5">
@@ -160,15 +147,8 @@ export function HeroEditorial() {
                   <Image src="/avatars/client-4.jpg" alt="Cliente 99Freelas" fill sizes="30px" className="object-cover" />
                 </div>
                 {/* Círculo com o número total de avaliações: 85 */}
-                <a
-                  href="https://www.99freelas.com.br/user/anxis"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-[25px] h-[25px] sm:w-[26px] sm:h-[26px] rounded-full border-2 border-white bg-neutral-900 text-white text-[9px] sm:text-[9.5px] font-bold font-mono flex items-center justify-center shadow-2xs hover:bg-neutral-800 transition-colors cursor-pointer"
-                  title="Ver 85 avaliações no 99Freelas"
-                >
-                  <NumberTicker value={85} duration={1200} />
-                </a>
+                <span className="w-[25px] h-[25px] sm:w-[26px] sm:h-[26px] rounded-full border-2 border-white bg-neutral-900 text-white text-[9px] sm:text-[9.5px] font-bold font-mono flex items-center justify-center shadow-2xs">
+                  <NumberTicker value={85} duration={1200} />                </span>
               </div>
             </div>
           </div>

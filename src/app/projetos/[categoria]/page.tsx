@@ -12,7 +12,6 @@ import {
 } from "@/data/portfolio";
 import { ArrowLeft } from "lucide-react";
 import { FooterEditorial } from "@/components/footer-editorial";
-import { FreelasFloatingCTA } from "@/components/freelas-floating-cta";
 import { GlobalDotBackground } from "@/components/ui/global-dot-background";
 import { CategoryProjectList } from "@/components/category-project-list";
 import { CategoryFilterDropdown } from "@/components/category-filter-dropdown";
@@ -183,7 +182,6 @@ export default async function CategoryProjectsPage({ params }: Props) {
               <ArrowLeft size={13} />
               <span>Voltar à página inicial</span>
             </Link>
-            {isVideoCategory && <FreelasFloatingCTA placement="inline" />}
           </div>
         </div>
       </main>
